@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Sinpid | Civilisation Simulator</title>
+<style>
+:root {
+ --bg:#f7f5ed;--paper:#fffefa;--ink:#292c25;
+ --muted:#858477;--line:#dfdccf;--green:#45664b;
+ --pale:#e8eee4;--gold:#c3a66c;--red:#a66b5f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:4px;padding:10px 14px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--green);color:white}
+.secondary{background:var(--pale);color:var(--green)}
+.danger{background:#f5e8e4;color:#914c40}
+.app{display:grid;grid-template-columns:215px 1fr;min-height:100vh}
+aside{background:var(--paper);border-right:1px solid var(--line);padding:20px 13px;display:flex;flex-direction:column}
+.logo{text-align:center;padding:15px 4px 25px;border-bottom:1px solid var(--line);cursor:pointer}
+.seal{font-size:30px;color:var(--green);margin-bottom:8px}
+.logo h2{font:600 19px Georgia;letter-spacing:2px;margin:0}
+.logo small{font-size:9px;color:var(--muted);letter-spacing:1px}
+nav{display:grid;gap:5px;margin-top:20px}
+nav button{text-align:left;background:transparent;color:#77786d}
+nav button.active,nav button:hover{background:var(--pale);color:var(--green)}
+nav button span{display:inline-block;width:27px}
+.motto{margin:auto 0;text-align:center;color:#9a927d;font:italic 15px Georgia;line-height:1.6}
+.profile{border-top:1px solid var(--line);padding-top:15px;margin-top:20px}
+main{min-width:0}
+.top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;font-size:11px;color:var(--muted)}
+.content{max-width:1150px;margin:auto;padding:30px}
+.view{display:none}.view.active{display:block}
+h1{font:600 29px Georgia;margin:8px 0}
+h2,h3{font-family:Georgia}
+.eyebrow{font-size:9px;letter-spacing:2px;color:var(--green);font-weight:bold}
+.sub{color:var(--muted);font:13px Georgia}
+.hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+.stat,.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:15px}
+.stat label{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font:22px Georgia;margin:8px 0}
+.stat small,.muted{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.section{margin:25px 0 12px}
+.section h2{font-size:20px;margin:0 0 5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item{border-bottom:1px solid #eeece5;padding:13px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.item:last-child{border:0}
+.item small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.pill{background:var(--pale);color:var(--green);padding:5px 8px;border-radius:20px;font-size:10px}
+input,select,textarea{background:white;border:1px solid var(--line);border-radius:4px;padding:9px;color:var(--ink);max-width:100%}
+input[type=number]{width:65px}
+.progress{height:7px;background:#e9e7dd;border-radius:9px;overflow:hidden;margin:9px 0}
+.progress div{height:100%;background:var(--green)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.notice{background:var(--pale);color:var(--green);padding:12px;border-radius:4px;margin:12px 0;font-size:12px}
+.block{padding:11px;border-radius:5px;margin:8px 0;background:#eee3c9;color:#594a2c}
+.block.resource{background:#dcebd8;color:#35553b}
+.block.action{background:#dce4f5;color:#344c79}
+.block.event{background:#eadcf5;color:#65427b}
+.workspace{min-height:180px;border:2px dashed var(--line);border-radius:6px;padding:12px}
+.log{border-left:2px solid var(--gold);padding:0 0 16px 13px;margin:10px 0}
+.log small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal.open{display:flex}
+.modalbox{background:var(--paper);border-radius:7px;padding:22px;width:min(430px,100%)}
+.toast{position:fixed;bottom:20px;right:20px;background:#304d37;color:white;padding:13px;border-radius:5px;display:none;z-index:20}
+@media(max-width:800px){
+ .app{grid-template-columns:65px 1fr}
+ aside{padding:12px 5px}
+ .logo h2,.logo small,.motto,.profile,nav .navtext{display:none}
+ .logo{padding:8px 0}.seal{font-size:25px}
+ nav button{text-align:center;padding:12px 3px}
+ nav button span{width:auto}
+ .content{padding:18px 12px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .grid,.grid3{grid-template-columns:1fr}
+ .hero{align-items:flex-start;gap:12px;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="logo" id="logo" title="New Sinpid">
+  <div class="seal">♧</div>
+  <h2>NEW SINPID</h2>
+  <small>A CIVILISATION IN THE MAKING</small>
+ </div>
+ <nav id="nav">
+  <button class="active" data-page="settlement"><span>⌂</span><span class="navtext">Settlement</span></button>
+  <button data-page="construction"><span>⚒</span><span class="navtext">Construction</span></button>
+  <button data-page="shop"><span>◇</span><span class="navtext">Shop & Trade</span></button>
+  <button data-page="inventory"><span>▤</span><span class="navtext">Inventory</span></button>
+  <button data-page="council"><span>♜</span><span class="navtext">The Council</span></button>
+  <button data-page="chronicle"><span>◫</span><span class="navtext">Chronicle</span></button>
+ </nav>
+ <div class="motto">From nothing,<br>we become everything.</div>
+ <div class="profile"><b>Sinpid</b><br><small class="muted">Founder & Head of State</small></div>
+</aside>
+<main>
+ <header class="top"><span>New Sinpid　›　<span id="crumb">Settlement</span></span><span>1925 · Day <b id="daytop">1</b></span></header>
+ <div class="content">
+
+ <section class="view active" id="settlement">
+  <div class="hero">
+   <div><div class="eyebrow">THE FOUNDING ERA</div><h1>A new beginning.</h1><div class="sub">Welcome home, Sinpid.</div></div>
+   <button class="primary" onclick="nextDay()">Next Day →</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><label>♧ Population</label><strong id="population">6</strong><small>Residents</small></div>
+   <div class="stat"><label>♙ Treasury</label><strong id="money">£500</strong><small>Sinpid Pounds</small></div>
+   <div class="stat"><label>♨ Food</label><strong id="food">500</strong><small>Provisions</small></div>
+   <div class="stat"><label>◇ Resources</label><strong id="resources">0</strong><small>Total units</small></div>
+   <div class="stat"><label>☼ Happiness</label><strong id="happy">100%</strong><small>Public morale</small></div>
+  </div>
+  <div class="grid">
+   <div class="panel">
+    <div class="eyebrow">SETTLEMENT REPORT</div>
+    <h2>Lake Providence</h2>
+    <p class="muted">A small settlement with a great future.</p>
+    <div class="item"><span>Employed workers</span><b id="employed">0</b></div>
+    <div class="item"><span>Unemployed workers</span><b id="unemployed">6</b></div>
+    <div class="item"><span>Completed buildings</span><b id="buildingCount">0</b></div>
+    <div class="item"><span>Active projects</span><b id="projectCount">0</b></div>
+   </div>
+   <div class="panel">
+    <div class="eyebrow">ROYAL DISPATCH</div>
+    <h2>Friends of New Sinpid</h2>
+    <p class="muted">Arster and K.A support your settlement. Cinder manages trade.</p>
+    <div class="notice">Royal relations provide an 80% discount on shop purchases.</div>
+    <h3>Today's priorities</h3>
+    <p class="muted">Build housing, establish food production and gather resources for industry.</p>
+    <button class="secondary" onclick="go('construction')">View construction →</button>
+   </div>
+  </div>
+  <div class="section"><h2>Current developments</h2></div>
+  <div class="panel" id="homeProjects"></div>
+ </section>
+
+ <section class="view" id="construction">
+  <div class="eyebrow">DEVELOPMENT</div><h1>Construction</h1>
+  <p class="sub">Build the foundations of a civilisation.</p>
+  <div class="notice">Projects require money and materials. Construction advances when you select Next Day.</div>
+  <div class="tabs" id="categories"></div>
+  <div class="grid3" id="catalogue"></div>
+  <div class="section"><h2>Active construction</h2></div>
+  <div class="panel" id="projects"></div>
+  <div class="section"><h2>Completed buildings</h2></div>
+  <div class="panel" id="built"></div>
+ </section>
+
+ <section class="view" id="shop">
+  <div class="eyebrow">COMMERCE & EXCHANGE</div><h1>Cinder's Trading Post</h1>
+  <p class="sub">A fair price for a fair day's work.</p>
+  <div class="notice">Royal purchase discount: 80%. Selling uses the normal market price.</div>
+  <div class="grid">
+   <div class="panel"><h2>Buy resources</h2><div id="buyList"></div></div>
+   <div class="panel"><h2>Sell resources</h2><div id="sellList"></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="inventory">
+  <div class="eyebrow">NATIONAL STORES</div><h1>Inventory</h1>
+  <p class="sub">All resources owned by New Sinpid.</p>
+  <div class="panel" id="inventoryList"></div>
+ </section>
+
+ <section class="view" id="council">
+  <div class="eyebrow">GOVERNANCE</div><h1>The Royal Council</h1>
+  <p class="sub">A shared vision for an independent New Sinpid.</p>
+  <div class="grid" id="councilList"></div>
+ </section>
+
+ <section class="view" id="chronicle">
+  <div class="eyebrow">THE RECORD OF NEW SINPID</div><h1>The Chronicle</h1>
+  <p class="sub">Every decision leaves its mark.</p>
+  <div class="panel" id="chronicleList"></div>
+ </section>
+
+ <section class="view" id="godmode">
+  <div class="eyebrow">RESTRICTED DEVELOPER ACCESS</div><h1>GODMODE</h1>
+  <p class="sub">Create buildings and alter the history of New Sinpid.</p>
+  <div class="tabs">
+   <button class="secondary" onclick="godTab('creator')">Building Creator</button>
+   <button class="secondary" onclick="godTab('blocks')">Block Editor</button>
+   <button class="secondary" onclick="godTab('history')">Chronicle Editor</button>
+   <button class="danger" onclick="lockGod()">Lock GODMODE</button>
+  </div>
+  <div id="godCreator" class="panel">
+   <h2>Custom building</h2>
+   <div class="grid">
+    <label>Name<br><input id="customName" placeholder="My building"></label>
+    <label>Category<br><select id="customCategory"><option>Residential</option><option>Agriculture</option><option>Industrial</option><option>Commercial</option><option>Public Services</option><option>Advanced</option></select></label>
+    <label>Money cost<br><input type="number" id="customCost" value="100"></label>
+    <label>Construction days<br><input type="number" id="customDays" value="3"></label>
+    <label>Worker capacity<br><input type="number" id="customWorkers" value="2"></label>
+    <label>Daily food production<br><input type="number" id="customFood" value="0"></label>
+   </div>
+   <p><button class="primary" onclick="saveCustom()">Save building</button></p>
+   <div id="customList"></div>
+  </div>
+  <div id="godBlocks" class="panel" hidden>
+   <h2>Visual logic editor</h2>
+   <p class="muted">Add blocks to create a simple building behaviour. This first version supports daily production and a completion message.</p>
+   <div class="grid">
+    <div>
+     <button class="secondary" onclick="addBlock('event')">🟣 When building is completed</button>
+     <button class="secondary" onclick="addBlock('resource')">🟢 Produce food each day</button>
+     <button class="secondary" onclick="addBlock('action')">🔵 Write Chronicle entry</button>
+    </div>
+    <div class="workspace" id="workspace">Drop your logic blocks here.</div>
+   </div>
+   <p><button class="primary" onclick="saveLogic()">Save logic</button></p>
+   <div class="muted" id="logicStatus"></div>
+  </div>
+  <div id="godHistory" class="panel" hidden>
+   <h2>Chronicle editor</h2>
+   <label>Title<br><input id="historyTitle" placeholder="Historical event"></label>
+   <p><label>Description<br><textarea id="historyText" rows="3" style="width:100%"></textarea></label></p>
+   <button class="primary" onclick="addHistory()">Add entry</button>
+   <div id="historyEditor"></div>
+  </div>
+ </section>
+
+ </div>
+</main>
+</div>
+
+<div class="modal" id="secretModal">
+ <div class="modalbox">
+  <div class="eyebrow">RESTRICTED ACCESS</div>
+  <h2>Developer access</h2>
+  <p class="muted">Enter your access code.</p>
+  <input id="secretCode" type="password" inputmode="numeric" placeholder="Access code">
+  <p><button class="primary" onclick="unlockGod()">Unlock</button> <button class="secondary" onclick="closeModal()">Cancel</button></p>
+  <div class="muted" id="secretMessage"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const prices={
+ Wood:10,Stone:8,Iron:18,Coal:9,Grain:5,Clay:6,
+ Bricks:14,Glass:22,Steel:35,Cement:16,Timber:13,
+ Tools:28,Machinery:75,Seeds:4,Fertiliser:12,Livestock:40
+};
+const catalogue=[
+ ['Wooden House','Residential',100,2,{Wood:10},0,5],
+ ['Stone House','Residential',220,4,{Stone:15,Bricks:8},0,8],
+ ["Workers' Cottage",'Residential',150,3,{Wood:8,Stone:5},0,6],
+ ['Large Residence','Residential',400,6,{Bricks:20,Glass:5},0,12],
+ ['Apartment Building','Residential',700,9,{Bricks:35,Steel:5,Glass:12},0,25],
+ ['Small Farm','Agriculture',160,3,{Wood:8,Tools:2,Seeds:4},8,3],
+ ['Large Farm','Agriculture',350,5,{Wood:15,Tools:5,Seeds:8},18,6],
+ ['Greenhouse','Agriculture',280,5,{Glass:15,Steel:4,Seeds:6},12,3],
+ ['Livestock Farm','Agriculture',300,5,{Wood:12,Livestock:3},10,4],
+ ['Lumber Mill','Industrial',350,6,{Wood:20,Iron:8,Tools:4},0,5],
+ ['Stone Quarry','Industrial',400,7,{Wood:12,Iron:12,Tools:5},0,6],
+ ['Iron Mine','Industrial',550,9,{Timber:15,Tools:8,Steel:4},0,8],
+ ['Coal Mine','Industrial',450,8,{Timber:12,Tools:6},0,7],
+ ['Blacksmith','Industrial',420,7,{Stone:15,Iron:15,Coal:8},0,5],
+ ['Brickworks','Industrial',500,8,{Clay:20,Coal:10,Tools:4},0,6],
+ ['Steelworks','Industrial',900,12,{Bricks:25,Iron:20,Coal:20,Machinery:2},0,12],
+ ['Food Processing Factory','Industrial',700,10,{Steel:8,Bricks:20,Tools:8},0,10],
+ ['General Factory','Industrial',1000,14,{Steel:15,Bricks:30,Machinery:5},0,15],
+ ['Marketplace','Commercial',250,5,{Wood:10,Stone:10},0,4],
+ ['Trading Post','Commercial',300,5,{Wood:15,Bricks:8},0,4],
+ ['Bank','Commercial',650,9,{Stone:20,Bricks:20,Glass:8},0,5],
+ ['School','Public Services',350,7,{Wood:15,Bricks:10,Glass:4},0,8],
+ ['Hospital','Public Services',800,12,{Bricks:30,Glass:12,Steel:8},0,12],
+ ['Town Hall','Public Services',600,10,{Stone:30,Bricks:20,Timber:10},0,8],
+ ['Railway Station','Advanced',1200,20,{Steel:30,Timber:30,Glass:12},0,15],
+ ['Power Plant','Advanced',1500,22,{Steel:40,Bricks:30,Coal:30,Machinery:8},0,20],
+ ['Research Laboratory','Advanced',1800,25,{Steel:30,Glass:25,Machinery:10},0,15]
+];
+const fresh={
+ day:1,year:1925,money:500,population:6,food:500,happy:100,
+ inv:{Wood:20,Stone:15,Iron:5,Coal:5,Grain:10,Clay:5,Seeds:5,Tools:3},
+ buildings:[],projects:[],custom:[],events:[],god:false,logic:[],
+ historyEdits:[]
+};
+let s;
+try{s=JSON.parse(localStorage.getItem('newSinpidSave'))||structuredClone(fresh)}catch{s=structuredClone(fresh)}
+const fmt=n=>Math.floor(n).toLocaleString('en-AU');
+function save(){localStorage.setItem('newSinpidSave',JSON.stringify(s));render()}
+function note(text){s.events.unshift({day:s.day,year:s.year,text});s.events=s.events.slice(0,100)}
+function toast(text){$('toast').textContent=text;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function go(page){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===page));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ $('crumb').textContent=page==='godmode'?'GODMODE':page[0].toUpperCase()+page.slice(1);
+ window.scrollTo(0,0);
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
+$('logo').onclick=()=>{$('secretModal').classList.add('open');$('secretCode').value='';$('secretMessage').textContent=''};
+function closeModal(){$('secretModal').classList.remove('open')}
+function unlockGod(){
+ if($('secretCode').value==='1737'){
+  s.god=true;save();closeModal();go('godmode');toast('GODMODE unlocked');
+ }else $('secretMessage').textContent='Access denied.';
+}
+function lockGod(){s.god=false;save();go('settlement');toast('GODMODE locked')}
+function godTab(tab){
+ ['Creator','Blocks','History'].forEach(x=>$('god'+x).hidden=x.toLowerCase()!==tab);
+}
+function buy(name){
+ const q=Number($('buy-'+name).value),cost=Math.ceil(prices[name]*.2*q);
+ if(!Number.isInteger(q)||q<1)return toast('Choose a valid quantity.');
+ if(s.money<cost)return toast('Not enough money.');
+ s.money-=cost;s.inv[name]=(s.inv[name]||0)+q;
+ note(`Purchased ${q} ${name} from Cinder for £${cost}.`);
+ save();toast('Purchase complete');
+}
+function sell(name){
+ const q=Number($('sell-'+name).value),available=s.inv[name]||0;
+ if(!Number.isInteger(q)||q<1||q>available)return toast('Invalid quantity.');
+ const total=q*prices[name];s.inv[name]-=q;s.money+=total;
+ note(`Sold ${q} ${name} to Cinder for £${total}.`);
+ save();toast('Sale complete');
+}
+let category='All';
+function setCategory(c){category=c;renderConstruction()}
+function startBuild(b){
+ const [name,cat,cost,days,req,food,workers]=b;
+ if(s.money<cost)return toast('Insufficient treasury funds.');
+ for(const [r,q] of Object.entries(req))if((s.inv[r]||0)<q)return toast('Not enough '+r+'.');
+ s.money-=cost;
+ Object.entries(req).forEach(([r,q])=>s.inv[r]-=q);
+ s.projects.push({name,cat,cost,days,total:days,food,workers});
+ note(`Construction began on ${name}. Expected completion in ${days} days.`);
+ save();toast(name+' construction started');
+}
+function nextDay(){
+ s.day++;
+ if(s.day>365){s.day=1;s.year++}
+ s.food=Math.max(0,s.food-s.population);
+ s.projects.forEach(p=>p.days--);
+ const finished=s.projects.filter(p=>p.days<=0);
+ s.projects=s.projects.filter(p=>p.days>0);
+ finished.forEach(p=>{
+  s.buildings.push(p);
+  note(`${p.name} construction was completed.`);
+  if(p.workers>0)note(`${p.name} is now providing employment.`);
+ });
+ s.buildings.forEach(b=>{
+  if(b.food>0){s.food+=b.food;note(`${b.name} produced ${b.food} food.`)}
+ });
+ if(s.food===0){s.happy=Math.max(10,s.happy-4);note('Food shortages have affected the settlement.')}
+ else if(s.food<s.population*5)s.happy=Math.max(20,s.happy-1);
+ else s.happy=Math.min(100,s.happy+1);
+ if(s.food>0&&s.happy>=85&&s.day%10===0){s.population++;note('A new resident has joined New Sinpid.')}
+ note(`Day ${s.day}, ${s.year}: New Sinpid continues to develop.`);
+ save();toast('A new day begins.');
+}
+function saveCustom(){
+ const name=$('customName').value.trim(),cost=Number($('customCost').value),days=Number($('customDays').value);
+ if(!name||cost<0||days<1)return toast('Enter a valid building name and cost.');
+ s.custom.push({name,cat:$('customCategory').value,cost,days,total:days,req:{},food:Number($('customFood').value)||0,workers:Number($('customWorkers').value)||0,custom:true});
+ note(`A custom building called ${name} was added to the catalogue.`);
+ save();toast('Custom building saved');
+}
+function addBlock(type){
+ const labels={event:'WHEN BUILDING IS COMPLETED',resource:'PRODUCE 5 FOOD EACH DAY',action:'WRITE A CHRONICLE ENTRY'};
+ s.logic.push({type,label:labels[type]});
+ $('workspace').innerHTML=s.logic.map((b,i)=>`<div class="block ${b.type}">${b.label} <button onclick="removeBlock(${i})">×</button></div>`).join('');
+}
+function removeBlock(i){s.logic.splice(i,1);addBlockRender()}
+function addBlockRender(){$('workspace').innerHTML=s.logic.map((b,i)=>`<div class="block ${b.type}">${b.label} <button onclick="removeBlock(${i})">×</button></div>`).join('')||'Drop your logic blocks here.'}
+function saveLogic(){note('GODMODE programming logic was updated.');save();$('logicStatus').textContent='Logic saved.'}
+function addHistory(){
+ const title=$('historyTitle').value.trim(),text=$('historyText').value.trim();
+ if(!title||!text)return toast('Complete both fields.');
+ s.historyEdits.push({title,text,day:s.day,year:s.year});
+ note(`ARCHIVE: ${title} — ${text}`);
+ $('historyTitle').value='';$('historyText').value='';
+ save();toast('Chronicle entry created');
+}
+function deleteHistory(i){s.historyEdits.splice(i,1);save()}
+function renderConstruction(){
+ $('categories').innerHTML=['All','Residential','Agriculture','Industrial','Commercial','Public Services','Advanced'].map(c=>`<button class="${category===c?'primary':'secondary'}" onclick="setCategory('${c}')">${c}</button>`).join('');
+ const all=[...catalogue,...s.custom.map(b=>[b.name,b.cat,b.cost,b.days,b.req,b.food,b.workers])];
+ $('catalogue').innerHTML=all.filter(b=>category==='All'||b[1]===category).map(b=>`<div class="card"><div class="eyebrow">${b[1]}</div><h3>${b[0]}</h3><p class="muted">Construction: ${b[3]} days · Workers: ${b[6]}</p><b>£${b[2]}</b><p class="muted">Materials: ${Object.entries(b[4]).map(([k,v])=>v+' '+k).join(', ')||'None'}</p><button class="primary" onclick='startBuild(${JSON.stringify(b).replace(/'/g,"&#39;")})'>Start construction</button></div>`).join('');
+ $('projects').innerHTML=s.projects.map(p=>`<div class="item"><div><b>${p.name}</b><small>${p.days} days remaining</small><div class="progress"><div style="width:${100*(p.total-p.days)/p.total}%"></div></div></div><span class="pill">Building</span></div>`).join('')||'<p class="muted">No active construction projects.</p>';
+ $('built').innerHTML=s.buildings.map(b=>`<div class="item"><b>${b.name}</b><span class="pill">Operational</span></div>`).join('')||'<p class="muted">No completed buildings yet.</p>';
+}
+function render(){
+ $('daytop').textContent=s.day;
+ $('population').textContent=fmt(s.population);
+ $('money').textContent='£'+fmt(s.money);
+ $('food').textContent=fmt(s.food);
+ $('resources').textContent=fmt(Object.values(s.inv).reduce((a,b)=>a+b,0));
+ $('happy').textContent=s.happy+'%';
+ const workers=s.buildings.reduce((a,b)=>a+(b.workers||0),0);
+ $('employed').textContent=workers;
+ $('unemployed').textContent=Math.max(0,s.population-workers);
+ $('buildingCount').textContent=s.buildings.length;
+ $('projectCount').textContent=s.projects.length;
+ $('homeProjects').innerHTML=s.projects.slice(0,5).map(p=>`<div class="item">${p.name}<span class="pill">${p.days} days left</span></div>`).join('')||'<p class="muted">No active projects. Start building something!</p>';
+ renderConstruction();
+ $('buyList').innerHTML=Object.entries(prices).map(([n,p])=>`<div class="item"><div><b>${n}</b><small>Market £${p} · Your price £${Math.ceil(p*.2)}</small></div><input id="buy-${n}" type="number" min="1" value="1"><button class="secondary" onclick="buy('${n}')">Buy</button></div>`).join('');
+ $('sellList').innerHTML=Object.entries(s.inv).map(([n,q])=>`<div class="item"><div><b>${n}</b><small>${q} available · £${prices[n]||5} each</small></div><input id="sell-${n}" type="number" min="1" max="${q}" value="1"><button class="secondary" onclick="sell('${n}')">Sell</button></div>`).join('');
+ $('inventoryList').innerHTML=Object.entries(s.inv).map(([n,q])=>`<div class="item"><b>${n}</b><span>${fmt(q)} units</span></div>`).join('');
+ const council=[['Sinpid','Founder & Head of State'],['Arster','King of the Southern States of America'],['Cinder','Royal Vendor & Trading Partner'],['K.A','Council Representative']];
+ $('councilList').innerHTML=council.map(([n,r])=>`<div class="card"><div class="eyebrow">ROYAL COUNCIL</div><h2>${n}</h2><p class="muted">${r}</p></div>`).join('');
+ $('chronicleList').innerHTML=s.events.slice(0,50).map(e=>`<div class="log"><b>${e.text}</b><small>DAY ${e.day} · ${e.year}</small></div>`).join('')||'<p class="muted">The chronicle awaits its first entry.</p>';
+ $('customList').innerHTML=s.custom.map((b,i)=>`<div class="item"><b>${b.name}</b><button class="danger" onclick="removeCustom(${i})">Delete</button></div>`).join('');
+ $('historyEditor').innerHTML=s.historyEdits.map((e,i)=>`<div class="item"><div><b>${e.title}</b><small>${e.text}</small></div><button class="danger" onclick="deleteHistory(${i})">Delete</button></div>`).join('');
+ addBlockRender();
+}
+function removeCustom(i){s.custom.splice(i,1);save()}
+render();
+</script>
+</body>
+</html>
